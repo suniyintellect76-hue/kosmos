@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOSMOS · Koinot sayohati</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#05061a;--card:rgba(20,18,60,.62);--line:rgba(140,120,255,.25);--tx:#e9e8ff;--mu:#9a98c8;--pu:#a56bff;--bl:#4fd1ff;--go:#ffcf5a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at 20% 0,#1b1050 0,#080a26 45%,#02030d 100%) fixed;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:1100px;margin:auto;padding:12px 14px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 12px}
+.logo{font-weight:800;letter-spacing:.18em;font-size:1.15rem;background:linear-gradient(90deg,var(--bl),var(--pu),var(--go));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.lang button{background:none;border:0;color:var(--mu);padding:7px 14px;font-weight:700;cursor:pointer}
+.lang button.on{background:linear-gradient(135deg,var(--pu),var(--bl));color:#06061a}
+.hero{text-align:center;padding:10px 0 16px}
+.hero h1{font-size:clamp(1.5rem,5vw,2.6rem);line-height:1.15}
+.hero p{color:var(--mu);margin-top:6px;font-size:.95rem}
+nav.tabs{display:flex;gap:8px;margin:8px 0 14px}
+nav.tabs button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mu);font-weight:600;cursor:pointer;font-size:.9rem}
+nav.tabs button.on{color:#fff;border-color:var(--pu);box-shadow:0 0 16px rgba(165,107,255,.45)}
+.search{width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:1rem;outline:0}
+.search:focus{border-color:var(--bl);box-shadow:0 0 14px rgba(79,209,255,.35)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.chips button{white-space:nowrap;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mu);cursor:pointer;font-size:.85rem}
+.chips button.on{background:linear-gradient(135deg,var(--pu),var(--bl));color:#06061a;font-weight:700;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;cursor:pointer;backdrop-filter:blur(8px);transition:.25s;text-align:center;position:relative}
+.card:hover{transform:translateY(-4px);border-color:var(--pu);box-shadow:0 8px 30px rgba(120,80,255,.3)}
+.card h3{margin:10px 0 4px;font-size:1.2rem}
+.badge{display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:99px;background:rgba(165,107,255,.18);color:var(--pu);border:1px solid rgba(165,107,255,.4)}
+.dist{color:var(--go);font-size:.82rem;margin:8px 0 4px}
+.card p.d{color:var(--mu);font-size:.85rem;line-height:1.4}
+.vis{height:130px;display:flex;align-items:center;justify-content:center}
+.vis.big{height:190px}
+.pw{position:relative;display:flex;align-items:center;justify-content:center;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.pl{width:var(--s);height:var(--s);border-radius:50%;background:var(--x,none),radial-gradient(circle at 32% 30%,var(--a),var(--b) 58%,var(--c));box-shadow:inset calc(var(--s)*-.12) calc(var(--s)*-.12) calc(var(--s)*.25) #000b,0 0 calc(var(--s)*.35) var(--g)}
+.pl.band{--x:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 8%,rgba(0,0,0,.12) 8% 16%)}
+.pl.sun{animation:pul 3s ease-in-out infinite}
+@keyframes pul{50%{box-shadow:0 0 calc(var(--s)*.6) var(--g),inset 0 0 20px #ff9}}
+.ring{position:absolute;width:calc(var(--s)*2.1);height:calc(var(--s)*.6);border-radius:50%;border:calc(var(--s)*.07) solid rgba(230,200,140,.7);transform:rotate(-22deg);box-shadow:0 0 12px rgba(230,200,140,.3)}
+.gal{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#ffd27a 8%,transparent 30%),repeating-conic-gradient(from 0deg,rgba(165,107,255,.65) 0 14deg,rgba(79,209,255,.2) 14deg 40deg,transparent 40deg 90deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:sp 20s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bh{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#000 0 38%,transparent 39%),conic-gradient(#ffcf5a,#ff6a00,#a56bff,#ffcf5a);box-shadow:0 0 calc(var(--s)*.3) rgba(255,140,40,.6);animation:sp 8s linear infinite}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.st{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.st small{display:block;color:var(--mu);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.st b{font-size:.95rem}
+.ov{position:fixed;inset:0;background:rgba(2,2,12,.8);backdrop-filter:blur(6px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.modal{background:linear-gradient(180deg,#14103e,#080a26);border:1px solid var(--pu);border-radius:26px 26px 0 0;width:100%;max-width:620px;max-height:92vh;overflow:auto;padding:20px;animation:up .3s;position:relative}
+@media(min-width:700px){.ov{align-items:center}.modal{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.x{position:absolute;top:12px;right:14px;background:var(--card);border:1px solid var(--line);color:var(--tx);width:34px;height:34px;border-radius:50%;font-size:1rem;cursor:pointer}
+.modal h2{text-align:center;margin-top:6px}
+.modal .sub{text-align:center;margin:6px 0}
+.modal h4{color:var(--go);margin:14px 0 8px}
+.modal li{margin:0 0 8px 18px;color:#cfcdf5;line-height:1.45;font-size:.92rem}
+.btn{padding:11px 18px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--pu),var(--bl));color:#06061a;font-weight:700;cursor:pointer;font-size:.95rem}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{width:100%;padding:11px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--line);font-size:.95rem}
+.cmp .col{text-align:center}
+.row{margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.row>small{color:var(--mu);display:block;text-align:center;margin-bottom:8px;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bar{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--pu),var(--bl));margin-top:5px;transition:width .6s}
+.bars div:last-child .bar{background:linear-gradient(90deg,var(--go),#ff8a5c)}
+.bars b{font-size:.9rem}
+.quiz{max-width:620px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.prog{height:6px;background:rgba(255,255,255,.08);border-radius:9px;margin-bottom:16px}
+.prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pu),var(--bl));transition:.4s}
+.quiz h3{margin-bottom:14px;line-height:1.35}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font-size:.95rem;cursor:pointer}
+.opt:hover{border-color:var(--bl)}
+.opt.ok{background:rgba(60,220,140,.2);border-color:#3cdc8c}
+.opt.no{background:rgba(255,80,100,.2);border-color:#ff5064}
+.score{text-align:center;padding:10px}
+.score .n{font-size:3rem;font-weight:800;color:var(--go)}
+.empty{text-align:center;color:var(--mu);padding:30px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="app">
+  <header>
+    <div class="logo">✦ KOSMOS</div>
+    <div class="lang"><button data-l="u">UZ</button><button data-l="r">RU</button></div>
+  </header>
+  <div class="hero"><h1 id="h1"></h1><p id="h1p"></p></div>
+  <nav class="tabs" id="tabs"></nav>
+
+  <section id="s-cat">
+    <input class="search" id="q" type="search" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="s-cmp" class="hide">
+    <div class="cmp"><select id="c1"></select><select id="c2"></select></div>
+    <div id="cmpOut"></div>
+  </section>
+  <section id="s-quiz" class="hide"><div class="quiz" id="quiz"></div></section>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) {
+  try { tg.ready(); tg.expand(); tg.setHeaderColor('#05061a'); tg.setBackgroundColor('#05061a'); } catch(e){}
+  const p = tg.themeParams || {};
+  if (p.button_color) document.documentElement.style.setProperty('--pu', p.button_color);
+}
+
+/* ---------- Matnlar ---------- */
+const T = {
+ u:{h1:"Koinot sayohatiga xush kelibsiz",h1p:"Sayyoralar, yulduzlar va galaktikalar sirlarini kashf eting",
+  tabs:["🪐 Katalog","⚖️ Solishtirish","🧠 Viktorina"],search:"Sayyora yoki obyektni qidiring…",
+  cats:{all:"Hammasi",p:"Quyosh tizimi sayyoralari",s:"Yulduzlar va Quyosh",g:"Galaktikalar va Qora tuynuklar"},
+  none:"Hech narsa topilmadi 🔭",fromSun:"Quyoshdan",dia:"Diametri",temp:"Harorat",moons:"Yo'ldoshlar",
+  rot:"O'z o'qi atrofida aylanishi",orb:"Aylanish davri (yil)",comp:"Tarkibi",facts:"Qiziqarli faktlar",
+  dist:"Masofa",cmpHint:"Ikkita obyektni tanlang",km:"km",mln:"mln km",
+  qTitle:"Kosmos viktorinasi",qOf:"Savol",qRes:"Natijangiz",qAgain:"Qayta urinish",next:"Keyingi →",fin:"Natijani ko'rish",
+  qMsg:["Koinotga yangi qadam qo'ying!","Yomon emas, davom eting!","Yaxshi natija!","Ajoyib bilimdon!","Zo'r! Siz haqiqiy astronomsiz! 🚀"]},
+ r:{h1:"Добро пожаловать в путешествие по космосу",h1p:"Откройте тайны планет, звёзд и галактик",
+  tabs:["🪐 Каталог","⚖️ Сравнение","🧠 Викторина"],search:"Найдите планету или объект…",
+  cats:{all:"Все",p:"Планеты Солнечной системы",s:"Звёзды и Солнце",g:"Галактики и Чёрные дыры"},
+  none:"Ничего не найдено 🔭",fromSun:"От Солнца",dia:"Диаметр",temp:"Температура",moons:"Спутники",
+  rot:"Вращение вокруг оси",orb:"Период обращения (год)",comp:"Состав",facts:"Интересные факты",
+  dist:"Расстояние",cmpHint:"Выберите два объекта",km:"км",mln:"млн км",
+  qTitle:"Космическая викторина",qOf:"Вопрос",qRes:"Ваш результат",qAgain:"Ещё раз",next:"Далее →",fin:"Показать результат",
+  qMsg:["Сделайте первый шаг в космос!","Неплохо, продолжайте!","Хороший результат!","Отличные знания!","Супер! Вы настоящий астроном! 🚀"]}
+};
+
+/* ---------- Ma'lumotlar (n=nom, t=tur, dk=masofa mln km yoki matn, d=diametr km, tp=°C, m=yo'ldosh) ---------- */
+const O = [
+{id:"mercury",c:"p",a:"#cfc9c0",b:"#8d8780",cc:"#4a4744",g:"#aaa",s:.55,
+ n:{u:"Merkuriy",r:"Меркурий"},t:{u:"Toshli sayyora",r:"Каменистая планета"},dk:57.9,d:4879,tp:167,m:0,
+ ds:{u:"Quyoshga eng yaqin va eng kichik sayyora.",r:"Ближайшая к Солнцу и самая маленькая планета."},
+ rot:{u:"58,6 Yer kuni",r:"58,6 земных суток"},orb:{u:"88 kun",r:"88 суток"},
+ comp:{u:"Temir yadro, silikat qobiq",r:"Железное ядро, силикатная оболочка"},
+ f:[{u:"Bir yili atigi 88 Yer kuni davom etadi.",r:"Год длится всего 88 земных суток."},{u:"Kechasi harorat −180 °C gacha tushadi, kunduzi +430 °C gacha ko'tariladi.",r:"Ночью температура падает до −180 °C, днём достигает +430 °C."}]},
+{id:"venus",c:"p",a:"#fbe6b0",b:"#d9a24f",cc:"#7a4d1a",g:"#f5b85a",s:.9,
+ n:{u:"Venera",r:"Венера"},t:{u:"Toshli sayyora",r:"Каменистая планета"},dk:108.2,d:12104,tp:464,m:0,
+ ds:{u:"Quyosh tizimidagi eng issiq sayyora, qalin atmosfera bilan o'ralgan.",r:"Самая горячая планета с плотной атмосферой."},
+ rot:{u:"243 Yer kuni (teskari)",r:"243 земных суток (обратное)"},orb:{u:"225 kun",r:"225 суток"},
+ comp:{u:"CO₂ atmosferasi, silikat jinslar",r:"Атмосфера из CO₂, силикатные породы"},
+ f:[{u:"Venerada kun uning yilidan uzunroq.",r:"Сутки на Венере длиннее её года."},{u:"Quyoshda teskari yo'nalishda — g'arbdan sharqqa emas, sharqdan g'arbga aylanadi.",r:"Вращается в обратную сторону: Солнце там встаёт на западе."}]},
+{id:"earth",c:"p",a:"#8fd0ff",b:"#2a6fd1",cc:"#0b2e6b",g:"#4fa8ff",s:.9,
+ x:"radial-gradient(circle at 38% 55%,#4aa85a 0 13%,transparent 14%),radial-gradient(circle at 66% 38%,#4aa85a 0 10%,transparent 11%),radial-gradient(circle at 55% 75%,#3c9150 0 8%,transparent 9%)",
+ n:{u:"Yer",r:"Земля"},t:{u:"Toshli sayyora",r:"Каменистая планета"},dk:149.6,d:12742,tp:15,m:1,
+ ds:{u:"Hayot ma'lum bo'lgan yagona sayyora, yuzasining 71% suv.",r:"Единственная известная планета с жизнью, 71% поверхности — вода."},
+ rot:{u:"24 soat",r:"24 часа"},orb:{u:"365,25 kun",r:"365,25 суток"},
+ comp:{u:"Temir-nikel yadro, azot-kislorod atmosferasi",r:"Железо-никелевое ядро, азотно-кислородная атмосфера"},
+ f:[{u:"Quyosh nuri Yerga taxminan 8 daqiqada yetib keladi.",r:"Свет от Солнца доходит до Земли примерно за 8 минут."},{u:"Yer — zichligi eng katta sayyora.",r:"Земля — самая плотная планета Солнечной системы."}]},
+{id:"mars",c:"p",a:"#ffa57c",b:"#c1440e",cc:"#561a07",g:"#ff7a45",s:.65,
+ n:{u:"Mars",r:"Марс"},t:{u:"Toshli sayyora",r:"Каменистая планета"},dk:227.9,d:6779,tp:-63,m:2,
+ ds:{u:"«Qizil sayyora» — temir oksidi tufayli qizg'ish.",r:"«Красная планета» — цвет придаёт оксид железа."},
+ rot:{u:"24,6 soat",r:"24,6 часа"},orb:{u:"687 kun",r:"687 суток"},
+ comp:{u:"Bazalt jinslar, nozik CO₂ atmosferasi",r:"Базальт, разреженная атмосфера из CO₂"},
+ f:[{u:"Olympus Mons — Quyosh tizimidagi eng baland vulqon (~22 km).",r:"Олимп — самый высокий вулкан Солнечной системы (~22 км)."},{u:"Marsda Yerdagiga o'xshash fasllar almashadi.",r:"На Марсе, как и на Земле, меняются времена года."}]},
+{id:"jupiter",c:"p",a:"#f3dcc0",b:"#c99a6b",cc:"#6d4a2c",g:"#e0a96a",s:1.7,band:1,
+ n:{u:"Yupiter",r:"Юпитер"},t:{u:"Gaz giganti",r:"Газовый гигант"},dk:778.5,d:139820,tp:-110,m:95,
+ ds:{u:"Eng katta sayyora; Yerdan 1300 marta katta hajmga ega.",r:"Крупнейшая планета, по объёму больше Земли в 1300 раз."},
+ rot:{u:"9,9 soat",r:"9,9 часа"},orb:{u:"11,9 yil",r:"11,9 лет"},
+ comp:{u:"Vodorod va geliy",r:"Водород и гелий"},
+ f:[{u:"Katta Qizil Dog' — asrlardan beri davom etayotgan bo'ron.",r:"Большое Красное Пятно — шторм, бушующий сотни лет."},{u:"Eng qisqa sutkaga ega sayyora.",r:"Самые короткие сутки среди планет."}]},
+{id:"saturn",c:"p",a:"#f7e6b8",b:"#d4b574",cc:"#7d6232",g:"#e8cf8a",s:1.45,band:1,ring:1,
+ n:{u:"Saturn",r:"Сатурн"},t:{u:"Gaz giganti",r:"Газовый гигант"},dk:1434,d:116460,tp:-140,m:146,
+ ds:{u:"Muz va tosh halqalari bilan mashhur.",r:"Известен кольцами из льда и камня."},
+ rot:{u:"10,7 soat",r:"10,7 часа"},orb:{u:"29,5 yil",r:"29,5 лет"},
+ comp:{u:"Vodorod va geliy",r:"Водород и гелий"},
+ f:[{u:"Zichligi suvdan kam — uni ulkan suvga solsa suzib yurardi.",r:"Плотность меньше воды — в огромном океане он бы плавал."},{u:"Halqalari kengligi 280 000 km gacha, qalinligi esa atigi ~10 m.",r:"Кольца шириной до 280 000 км имеют толщину лишь ~10 м."}]},
+{id:"uranus",c:"p",a:"#d2fbff",b:"#6fd3dc",cc:"#2b7a85",g:"#6fe0ea",s:1.1,band:1,
+ n:{u:"Uran",r:"Уран"},t:{u:"Muz giganti",r:"Ледяной гигант"},dk:2871,d:50724,tp:-195,m:28,
+ ds:{u:"Yon tomoniga yotib aylanadigan muzli gigant.",r:"Ледяной гигант, вращающийся «лёжа на боку»."},
+ rot:{u:"17,2 soat (teskari)",r:"17,2 часа (обратное)"},orb:{u:"84 yil",r:"84 года"},
+ comp:{u:"Vodorod, geliy, metan muzi",r:"Водород, гелий, метановые льды"},
+ f:[{u:"O'qi 98° ga og'gan, shuning uchun qutblarda 42 yil kunduz davom etadi.",r:"Наклон оси 98°, поэтому на полюсах день длится 42 года."},{u:"1781-yilda Uilyam Gershel kashf etgan.",r:"Открыт Уильямом Гершелем в 1781 году."}]},
+{id:"neptune",c:"p",a:"#9bb8ff",b:"#3a5fe0",cc:"#10206a",g:"#4f78ff",s:1.1,band:1,
+ n:{u:"Neptun",r:"Нептун"},t:{u:"Muz giganti",r:"Ледяной гигант"},dk:4495,d:49244,tp:-200,m:16,
+ ds:{u:"Eng uzoq sayyora; shamollari tovushdan tez esadi.",r:"Самая далёкая планета с ураганами быстрее звука."},
+ rot:{u:"16,1 soat",r:"16,1 часа"},orb:{u:"165 yil",r:"165 лет"},
+ comp:{u:"Vodorod, geliy, metan",r:"Водород, гелий, метан"},
+ f:[{u:"Matematik hisob-kitoblar orqali topilgan birinchi sayyora.",r:"Первая планета, открытая «на кончике пера» — математически."},{u:"Shamol tezligi 2000 km/soatgacha yetadi.",r:"Скорость ветра достигает 2000 км/ч."}]},
+{id:"sun",c:"s",a:"#fff6b0",b:"#ffb300",cc:"#ff6a00",g:"#ffa31a",s:1.9,sunc:1,
+ n:{u:"Quyosh",r:"Солнце"},t:{u:"Sariq mitti yulduz",r:"Жёлтый карлик"},dk:0,dt:{u:"Markaz yulduz",r:"Центр системы"},d:1391000,tp:5500,m:0,
+ ds:{u:"Quyosh tizimining markazi va yagona yulduzi.",r:"Центр и единственная звезда Солнечной системы."},
+ rot:{u:"~25 kun (ekvatorda)",r:"~25 суток (на экваторе)"},orb:{u:"~230 mln yil (galaktika atrofida)",r:"~230 млн лет (вокруг галактики)"},
+ comp:{u:"73% vodorod, 25% geliy",r:"73% водород, 25% гелий"},
+ f:[{u:"Quyosh tizimi massasining 99,8% uniki.",r:"На Солнце приходится 99,8% массы всей системы."},{u:"Uning ichiga 1,3 million Yer sig'ardi.",r:"Внутри поместилось бы 1,3 миллиона Земель."}]},
+{id:"sirius",c:"s",a:"#ffffff",b:"#cfe3ff",cc:"#6f9bff",g:"#9cc4ff",s:1.2,
+ n:{u:"Sirius",r:"Сириус"},t:{u:"Oq yulduz (A sinfi)",r:"Белая звезда (класс A)"},dk:0,dt:{u:"8,6 yorug'lik yili",r:"8,6 светового года"},d:2380000,tp:9700,m:0,
+ ds:{u:"Tungi osmondagi eng yorqin yulduz.",r:"Самая яркая звезда ночного неба."},
+ rot:{u:"~5,5 kun",r:"~5,5 суток"},orb:{u:"Ikkilik tizim, davr ~50 yil",r:"Двойная система, период ~50 лет"},
+ comp:{u:"Vodorod, geliy",r:"Водород, гелий"},
+ f:[{u:"Quyoshdan ~25 marta yorqinroq nur sochadi.",r:"Излучает примерно в 25 раз больше света, чем Солнце."},{u:"Yo'ldoshi — oq mittisi Sirius B.",r:"Имеет спутник — белого карлика Сириус B."}]},
+{id:"milkyway",c:"g",s:1.5,gal:1,
+ n:{u:"Somon yo'li",r:"Млечный Путь"},t:{u:"Spiral galaktika",r:"Спиральная галактика"},dt:{u:"Markazgacha ~26 000 yorug'lik yili",r:"До центра ~26 000 световых лет"},dd:{u:"~100 000 yorug'lik yili",r:"~100 000 световых лет"},tpt:{u:"Aniq emas",r:"Не определена"},mt:{u:"—",r:"—"},
+ ds:{u:"Bizning uyimiz — Quyosh joylashgan galaktika.",r:"Наш дом — галактика, в которой находится Солнце."},
+ rot:{u:"~230 mln yil (Quyosh o'rni)",r:"~230 млн лет (на орбите Солнца)"},orb:{u:"—",r:"—"},
+ comp:{u:"200–400 mlrd yulduz, gaz va chang",r:"200–400 млрд звёзд, газ и пыль"},
+ f:[{u:"Bizning galaktika Andromeda bilan bir necha mlrd yildan so'ng to'qnashadi.",r:"Через несколько миллиардов лет она столкнётся с Андромедой."},{u:"Markazida o'ta massiv qora tuynuk joylashgan.",r:"В центре находится сверхмассивная чёрная дыра."}]},
+{id:"sgra",c:"g",s:1.1,bh:1,
+ n:{u:"Sagittarius A*",r:"Стрелец A*"},t:{u:"O'ta massiv qora tuynuk",r:"Сверхмассивная чёрная дыра"},dt:{u:"~26 000 yorug'lik yili",r:"~26 000 световых лет"},dd:{u:"~24 mln km (gorizont)",r:"~24 млн км (горизонт)"},tpt:{u:"Absolyut nolga yaqin",r:"Близка к абсолютному нулю"},mt:{u:"—",r:"—"},
+ ds:{u:"Somon yo'li markazidagi 4 million Quyosh massali qora tuynuk.",r:"Чёрная дыра в центре Млечного Пути массой 4 млн Солнц."},
+ rot:{u:"Juda tez aylanadi",r:"Вращается очень быстро"},orb:{u:"—",r:"—"},
+ comp:{u:"Singulyarlik, voqealar gorizonti",r:"Сингулярность, горизонт событий"},
+ f:[{u:"Uning birinchi surati 2022-yilda olingan.",r:"Первое изображение получено в 2022 году."},{u:"Yorug'lik ham undan qochib qutula olmaydi.",r:"Даже свет не может вырваться за её горизонт."}]}
+];
+const Q = [
+ {q:{u:"Quyosh tizimidagi eng katta sayyora qaysi?",r:"Какая планета самая большая в Солнечной системе?"},o:[{u:"Saturn",r:"Сатурн"},{u:"Yupiter",r:"Юпитер"},{u:"Neptun",r:"Нептун"},{u:"Yer",r:"Земля"}],a:1},
+ {q:{u:"Qaysi sayyora «Qizil sayyora» deb ataladi?",r:"Какую планету называют «Красной»?"},o:[{u:"Venera",r:"Венера"},{u:"Merkuriy",r:"Меркурий"},{u:"Mars",r:"Марс"},{u:"Uran",r:"Уран"}],a:2},
+ {q:{u:"Quyosh nuri Yergacha taxminan necha daqiqada yetadi?",r:"За сколько минут свет Солнца доходит до Земли?"},o:[{u:"1 daqiqa",r:"1 минута"},{u:"8 daqiqa",r:"8 минут"},{u:"30 daqiqa",r:"30 минут"},{u:"1 soat",r:"1 час"}],a:1},
+ {q:{u:"Qaysi sayyora eng issiq?",r:"Какая планета самая горячая?"},o:[{u:"Merkuriy",r:"Меркурий"},{u:"Mars",r:"Марс"},{u:"Venera",r:"Венера"},{u:"Yupiter",r:"Юпитер"}],a:2},
+ {q:{u:"Bizning galaktika qanday nomlanadi?",r:"Как называется наша галактика?"},o:[{u:"Andromeda",r:"Андромеда"},{u:"Somon yo'li",r:"Млечный Путь"},{u:"Uchburchak",r:"Треугольник"},{u:"Girdob",r:"Водоворот"}],a:1}
+];
+
+/* ---------- Holat ---------- */
+let L = 'u';
+try { L = localStorage.getItem('kl') || ''; } catch(e){}
+if (!L) { const c = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code || navigator.language || ''; L = /^ru/i.test(c) ? 'r' : 'u'; }
+let cat = 'all', tab = 0, qi = 0, score = 0, answered = false;
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString(L === 'r' ? 'ru-RU' : 'uz-UZ');
+
+/* ---------- Vizual ---------- */
+function vis(o, k = 1) {
+  const s = Math.round(70 * (o.s || 1) * k);
+  if (o.gal) return `<div class="pw" style="--s:${Math.round(120*k)}px"><div class="gal"></div></div>`;
+  if (o.bh) return `<div class="pw" style="--s:${Math.round(105*k)}px"><div class="bh"></div></div>`;
+  return `<div class="pw" style="--s:${s}px"><div class="pl ${o.band?'band':''} ${o.sunc?'sun':''}" style="--a:${o.a};--b:${o.b};--c:${o.cc};--g:${o.g};${o.x?`--x:${o.x};`:''}"></div>${o.ring?'<div class="ring"></div>':''}</div>`;
+}
+const distS = o => o.dt ? o.dt[L] : `${fmt(o.dk)} ${T[L].mln}`;
+const diaS = o => o.dd ? o.dd[L] : `${fmt(o.d)} ${T[L].km}`;
+const tpS = o => o.tpt ? o.tpt[L] : `${fmt(o.tp)} °C`;
+const mS = o => o.mt ? o.mt[L] : o.m;
+
+/* ---------- Katalog ---------- */
+function renderCat() {
+  const t = T[L], q = $('#q').value.trim().toLowerCase();
+  $('#chips').innerHTML = Object.keys(t.cats).map(k => `<button class="${k===cat?'on':''}" data-c="${k}">${t.cats[k]}</button>`).join('');
+  const list = O.filter(o => (cat === 'all' || o.c === cat) && (!q || o.n.u.toLowerCase().includes(q) || o.n.r.toLowerCase().includes(q)));
+  $('#grid').innerHTML = list.length ? list.map(o => `
+    <div class="card" data-id="${o.id}"><div class="vis">${vis(o)}</div>
+    <span class="badge">${o.t[L]}</span><h3>${o.n[L]}</h3>
+    <div class="dist">📍 ${t.fromSun}: ${distS(o)}</div>
+    <p class="d">${o.ds[L]}</p></div>`).join('') : `<div class="empty" style="grid-column:1/-1">${t.none}</div>`;
+}
+function openModal(id) {
+  const o = O.find(x => x.id === id), t = T[L];
+  const st = (a, b) => `<div class="st"><small>${a}</small><b>${b}</b></div>`;
+  $('#modal').innerHTML = `<button class="x" onclick="closeModal()">✕</button>
+   <div class="vis big">${vis(o, 1.3)}</div>
+   <h2>${o.n[L]}</h2><div class="sub" style="text-align:center"><span class="badge">${o.t[L]}</span></div>
+   <p style="text-align:center;color:var(--mu);font-size:.92rem;margin-top:8px">${o.ds[L]}</p>
+   <div class="stats">${st(t.dia, diaS(o))}${st(t.temp, tpS(o))}${st(t.moons, mS(o))}${st(t.fromSun, distS(o))}${st(t.rot, o.rot[L])}${st(t.orb, o.orb[L])}</div>
+   <div class="st"><small>${t.comp}</small><b>${o.comp[L]}</b></div>
+   <h4>✨ ${t.facts}</h4><ul>${o.f.map(f => `<li>${f[L]}</li>`).join('')}</ul>`;
+  $('#ov').classList.add('on');
+  if (tg) try { tg.HapticFeedback.impactOccurred('light'); } catch(e){}
+}
+function closeModal() { $('#ov').classList.remove('on'); }
+
+/* ---------- Solishtirish ---------- */
+const CMP = O.filter(o => o.tp !== undefined && o.d);
+let c1 = 'earth', c2 = 'mars';
+function renderCmp() {
+  const t = T[L];
+  const opts = v => CMP.map(o => `<option value="${o.id}" ${o.id===v?'selected':''}>${o.n[L]}</option>`).join('');
+  $('#c1').innerHTML = opts(c1); $('#c2').innerHTML = opts(c2);
+  const a = O.find(o => o.id === c1), b = O.find(o => o.id === c2);
+  const bar = (x, y, vx, vy, label, sa, sb) => `<div class="row"><small>${label}</small><div class="bars">
+    <div><b>${sa}</b><div class="bar" style="width:${Math.max(3, vx / Math.max(vx, vy) * 100)}%"></div></div>
+    <div><b>${sb}</b><div class="bar" style="width:${Math.max(3, vy / Math.max(vx, vy) * 100)}%"></div></div></div></div>`;
+  $('#cmpOut').innerHTML = `<div class="cmp" style="margin-top:14px"><div class="col"><div class="vis">${vis(a, .9)}</div><b>${a.n[L]}</b></div><div class="col"><div class="vis">${vis(b, .9)}</div><b>${b.n[L]}</b></div></div>`
+   + bar(a, b, a.d, b.d, t.dia, diaS(a), diaS(b))
+   + bar(a, b, a.tp + 273, b.tp + 273, t.temp + ' (K ↔ °C)', tpS(a), tpS(b))
+   + bar(a, b, a.m + 1, b.m + 1, t.moons, a.m, b.m)
+   + `<div class="row"><small>${t.fromSun}</small><div class="bars"><b>${distS(a)}</b><b>${distS(b)}</b></div></div>`;
+}
+
+/* ---------- Viktorina ---------- */
+function renderQuiz() {
+  const t = T[L], box = $('#quiz');
+  if (qi >= Q.length) {
+    box.innerHTML = `<div class="score"><h3>${t.qRes}</h3><div class="n">${score} / ${Q.length}</div><p style="color:var(--mu);margin:8px 0 18px">${t.qMsg[score-1 < 0 ? 0 : score-1]}</p><button class="btn" onclick="qi=0;score=0;renderQuiz()">${t.qAgain}</button></div>`;
+    return;
+  }
+  const q = Q[qi]; answered = false;
+  box.innerHTML = `<div class="prog"><i style="width:${qi / Q.length * 100}%"></i></div>
+   <small style="color:var(--mu)">${t.qOf} ${qi + 1} / ${Q.length}</small>
+   <h3 style="margin-top:6px">${q.q[L]}</h3>
+   ${q.o.map((o, i) => `<button class="opt" data-i="${i}">${o[L]}</button>`).join('')}
+   <div id="nx" style="margin-top:12px;text-align:right"></div>`;
+}
+function answer(i) {
+  if (answered) return; answered = true;
+  const q = Q[qi], btns = document.querySelectorAll('.opt');
+  btns[q.a].classList.add('ok');
+  if (i === q.a) score++; else btns[i].classList.add('no');
+  if (tg) try { tg.HapticFeedback.notificationOccurred(i === q.a ? 'success' : 'error'); } catch(e){}
+  $('#nx').innerHTML = `<button class="btn" onclick="qi++;renderQuiz()">${qi === Q.length - 1 ? T[L].fin : T[L].next}</button>`;
+}
+
+/* ---------- Umumiy ---------- */
+function renderAll() {
+  const t = T[L];
+  document.documentElement.lang = L === 'r' ? 'ru' : 'uz';
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
+  $('#h1').textContent = t.h1; $('#h1p').textContent = t.h1p; $('#q').placeholder = t.search;
+  $('#tabs').innerHTML = t.tabs.map((x, i) => `<button class="${i===tab?'on':''}" data-t="${i}">${x}</button>`).join('');
+  ['#s-cat', '#s-cmp', '#s-quiz'].forEach((s, i) => $(s).classList.toggle('hide', i !== tab));
+  renderCat(); renderCmp(); renderQuiz();
+  if ($('#ov').classList.contains('on')) { const m = $('#modal h2'); }
+}
+document.addEventListener('click', e => {
+  const g = (s) => e.target.closest(s);
+  let el;
+  if (el = g('.lang button')) { L = el.dataset.l; try { localStorage.setItem('kl', L); } catch(x){} const open = $('#ov').classList.contains('on') ? window._cur : null; renderAll(); if (open) openModal(open); }
+  else if (el = g('#tabs button')) { tab = +el.dataset.t; renderAll(); }
+  else if (el = g('#chips button')) { cat = el.dataset.c; renderCat(); }
+  else if (el = g('.card')) { window._cur = el.dataset.id; openModal(el.dataset.id); }
+  else if (el = g('.opt')) answer(+el.dataset.i);
+  else if (e.target.id === 'ov') closeModal();
+});
+$('#q').addEventListener('input', renderCat);
+$('#c1').addEventListener('change', e => { c1 = e.target.value; renderCmp(); });
+$('#c2').addEventListener('change', e => { c2 = e.target.value; renderCmp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+renderAll();
+
+/* ---------- Miltillovchi yulduzlar ---------- */
+(function () {
+  const cv = $('#stars'), cx = cv.getContext('2d'); let W, H, S = [];
+  function init() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    const n = Math.min(160, Math.round(W * H / 9000));
+    S = Array.from({length: n}, () => ({x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, p: Math.random() * 6.3, v: Math.random() * .02 + .005, h: [200, 260, 45][Math.floor(Math.random() * 3)]}));
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H);
+    for (const s of S) { s.p += s.v; const a = .35 + .65 * Math.abs(Math.sin(s.p)); cx.fillStyle = `hsla(${s.h},90%,85%,${a})`; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.3); cx.fill(); }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize', init); init(); draw();
+})();
+</script>
+</body>
+</html>
